@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Residency Strategy Studio</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: rgba(255,255,255,.92);
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --accent: #3157d5;
+      --accent2: #0f766e;
+      --accent3: #7c3aed;
+      --danger: #b42318;
+      --amber: #b54708;
+      --green: #067647;
+      --soft: #eff4ff;
+      --shadow: 0 18px 50px rgba(16, 24, 40, .08);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(49,87,213,.16), transparent 35rem),
+        radial-gradient(circle at top right, rgba(15,118,110,.12), transparent 32rem),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 360px);
+    }
+    header, main { max-width: 1540px; margin: 0 auto; }
+    header { padding: 34px 28px 16px; }
+    main { padding: 0 28px 64px; }
+    h1 { margin: 8px 0 10px; font-size: clamp(30px, 4vw, 50px); line-height: 1.02; letter-spacing: -.04em; }
+    h2 { margin: 0 0 14px; font-size: 20px; letter-spacing: -.015em; }
+    h3 { margin: 18px 0 10px; font-size: 14px; color: #344054; }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 900; letter-spacing: .10em; text-transform: uppercase; }
+    .subtitle { max-width: 920px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .layout { display: grid; grid-template-columns: minmax(340px, .92fr) minmax(590px, 1.58fr); gap: 18px; }
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    @media (max-width: 1120px) { .layout, .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } header, main { padding-left: 16px; padding-right: 16px; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(228,231,236,.95);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .card.flush { padding: 0; overflow: hidden; }
+    label { display: block; margin: 0 0 7px; color: var(--muted); font-size: 12px; font-weight: 800; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 10px 11px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border .15s, box-shadow .15s, transform .15s;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: #84a4ff; box-shadow: 0 0 0 4px rgba(49,87,213,.12); }
+    .field { min-width: 0; }
+    .score-input input { font-size: 30px; font-weight: 950; color: var(--accent); padding: 14px 16px; letter-spacing: -.03em; }
+    .status-line { margin-top: 8px; font-size: 12px; font-weight: 800; }
+    .status-line.ok { color: var(--green); }
+    .status-line.warn { color: var(--amber); }
+    .status-line.bad { color: var(--danger); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 8px 11px; background: #fff; color: #344054;
+      font-size: 12px; font-weight: 850; cursor: pointer; user-select: none;
+    }
+    .pill input { width: auto; margin: 0; }
+    .pill.disabled { opacity: .55; }
+    .help { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 16px; padding: 12px; color: #475467; font-size: 13px; line-height: 1.5; }
+    .stats { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 12px; }
+    @media (max-width: 1050px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+    .stat { background: linear-gradient(180deg, #fff, #f9fbff); border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-height: 112px; }
+    .stat .label { color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; }
+    .stat .value { margin-top: 7px; font-size: 31px; line-height: 1; font-weight: 950; letter-spacing: -.04em; }
+    .stat .note { margin-top: 7px; font-size: 12px; color: var(--muted); line-height: 1.35; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button {
+      border: 0; border-radius: 13px; padding: 10px 14px;
+      font-weight: 900; cursor: pointer; color: #fff; background: var(--accent);
+      box-shadow: 0 6px 15px rgba(49,87,213,.20);
+      transition: transform .12s, box-shadow .12s, opacity .12s;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(49,87,213,.25); }
+    button.secondary { background: #fff; color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+    button.good { background: var(--accent2); }
+    button.purple { background: var(--accent3); }
+    button.danger { background: var(--danger); }
+    button.small { padding: 7px 9px; font-size: 12px; border-radius: 10px; }
+    button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+    .section-title { display: flex; align-items: end; justify-content: space-between; gap: 14px; margin: 24px 0 12px; }
+    .section-title h2 { margin-bottom: 0; }
+    .muted { color: var(--muted); }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 18px; background: #fff; max-height: 68vh; }
+    table { width: 100%; border-collapse: collapse; min-width: 2850px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px; text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; z-index: 3; background: #f8fafc; color: #475467; font-size: 10.5px; text-transform: uppercase; letter-spacing: .045em; white-space: nowrap; }
+    td { font-size: 13px; }
+    td input, td select { min-width: 98px; padding: 8px; font-size: 13px; }
+    td textarea { min-width: 220px; height: 54px; min-height: 54px; font-size: 13px; padding: 8px; }
+    td .wide { min-width: 230px; }
+    .out { font-weight: 950; white-space: nowrap; }
+    .ivbig { font-size: 15px; }
+    .badge { display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 950; background: var(--soft); color: var(--accent); white-space: nowrap; line-height: 1; }
+    .badge.green { background: #ecfdf3; color: var(--green); }
+    .badge.amber { background: #fffaeb; color: var(--amber); }
+    .badge.red { background: #fef3f2; color: var(--danger); }
+    .badge.gray { background: #f2f4f7; color: #475467; }
+    .good-text { color: var(--green); }
+    .warn-text { color: var(--amber); }
+    .danger-text { color: var(--danger); }
+    .reason-box { min-width: 260px; max-width: 340px; font-size: 12px; color: #475467; line-height: 1.45; }
+    .reason-box strong { color: #344054; }
+    .top-table { min-width: 720px; }
+    .top-table th, .top-table td { padding: 10px; }
+    .rol-list { display: grid; gap: 10px; }
+    .rol-item { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: 17px; background: #fff; }
+    @media (max-width: 760px) { .rol-item { grid-template-columns: 1fr; } }
+    .rank { font-size: 24px; font-weight: 950; color: var(--accent); }
+    .rol-title { font-weight: 950; }
+    .rol-meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .toast { position: fixed; right: 18px; bottom: 18px; background: #111827; color: white; border-radius: 15px; padding: 12px 14px; box-shadow: var(--shadow); opacity: 0; transform: translateY(12px); transition: all .20s; z-index: 100; max-width: 420px; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    details { border: 1px solid var(--line); background: #fff; border-radius: 16px; padding: 14px; }
+    summary { font-weight: 950; cursor: pointer; }
+    .fineprint { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .footer-note { margin-top: 20px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="eyebrow">Residency strategy studio</div>
+    <h1>Build a smarter program list and rank order list.</h1>
+    <div class="subtitle">Clean interview-chance estimates, application priority, and post-interview ROL organization. Users see clear results, warnings, and reasons without raw formulas on the front page.</div>
+  </header>
+
+  <main>
+    <div class="layout">
+      <section class="card">
+        <h2>My profile</h2>
+        <div class="grid grid-2">
+          <div class="field score-input">
+            <label>Step 2 CK score</label>
+            <input id="step2" type="number" min="1" max="300" inputmode="numeric" />
+            <div id="step2Status" class="status-line"></div>
+          </div>
+          <div class="field"><label>Applicant type</label><select id="applicantType"><option>Non-US IMG</option><option>US IMG</option><option>US MD/DO</option></select></div>
+          <div class="field"><label>Visa situation</label><select id="visaNeed"><option value="noVisa">No visa needed</option><option value="j1">J-1 needed</option><option value="h1b">H-1B needed</option><option value="either">J-1 or H-1B okay</option></select></div>
+          <div class="field"><label>YOG / years since graduation</label><input id="yog" type="number" min="0" max="40" step="1" /></div>
+          <div class="field"><label>USCE months</label><input id="usce" type="number" min="0" max="80" step="0.5" /></div>
+          <div class="field"><label>US clinical LORs</label><input id="uslors" type="number" min="0" max="10" step="1" /></div>
+          <div class="field"><label>USMLE attempts</label><select id="attempts"><option value="0">0 attempts</option><option value="1">1 attempt</option><option value="2">2+ attempts</option></select></div>
+          <div class="field"><label>ECFMG status</label><select id="ecfmg"><option>Certified</option><option>Pathway approved/pending certificate</option><option>In progress</option><option>Not started</option></select></div>
+          <div class="field"><label>Target interviews</label><input id="targetInterviews" type="number" min="1" max="70" step="1" /></div>
+          <div class="field"><label>Specialty</label><input id="specialty" type="text" placeholder="Internal Medicine" /></div>
+          <div class="field"><label>Medical school country</label><input id="schoolCountry" type="text" placeholder="Egypt" /></div>
+          <div class="field"><label>Medical school / university</label><input id="schoolName" type="text" placeholder="Alexandria University" /></div>
+        </div>
+
+        <h3>ERAS geographic preferences</h3>
+        <div class="help">Choose up to 3 ERAS/Census divisions, or mark no preference/skipped. Each program’s state is mapped automatically.</div>
+        <div class="pill-row" id="geoDivisions" style="margin-top:10px;"></div>
+        <div class="grid grid-2" style="margin-top:12px;">
+          <label class="pill"><input type="checkbox" id="geoNoPref" /> No division preference</label>
+          <label class="pill"><input type="checkbox" id="geoSkipped" /> Skipped / not disclosed</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="section-title" style="margin-top:0;">
+          <div><h2>Dashboard</h2><div class="muted">Updates immediately without interrupting typing.</div></div>
+          <span class="badge green">Private local save</span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="label">Avg IV chance</div><div class="value" id="avgIv">—</div><div class="note">Across entered programs</div></div>
+          <div class="stat"><div class="label">Expected IVs</div><div class="value" id="expectedIvs">—</div><div class="note">Sum of estimated probabilities</div></div>
+          <div class="stat"><div class="label">Programs ≥25%</div><div class="value" id="above25">—</div><div class="note">Higher-yield targets</div></div>
+          <div class="stat"><div class="label">Programs entered</div><div class="value" id="programCount">—</div><div class="note">Rows with names</div></div>
+          <div class="stat"><div class="label">In ROL</div><div class="value" id="rolCount">—</div><div class="note">Selected after interviews</div></div>
+        </div>
+        <h3>Top programs by estimated IV chance</h3>
+        <div class="table-wrap" style="max-height: 310px;"><table class="top-table"><thead><tr><th>Program</th><th>IV chance</th><th>Tier</th><th>Action</th><th>Confidence</th></tr></thead><tbody id="topPrograms"></tbody></table></div>
+        <div class="actions" style="margin-top:14px;">
+          <button onclick="addProgram()">Add program</button>
+          <button class="secondary" onclick="exportCSV()">Export CSV</button>
+          <button class="secondary" onclick="document.getElementById('csvFile').click()">Import CSV</button>
+          <input type="file" id="csvFile" accept=".csv" style="display:none" />
+          <button class="danger" onclick="resetAll()">Reset</button>
+        </div>
+        <div class="fineprint">Estimates are for planning only, not guarantees. Export CSV before replacing/deploying a new version.</div>
+      </section>
+    </div>
+
+    <div class="section-title">
+      <div><h2>Program list</h2><div class="muted">Enter available program data. Leave unknown fields blank; the app will mark confidence accordingly.</div></div>
+      <button class="secondary" onclick="addProgram()">+ Add row</button>
+    </div>
+    <section class="card flush">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Program</th>
+              <th>State</th>
+              <th>Total applicants</th>
+              <th>IVs sent</th>
+              <th>Spots</th>
+              <th>Step2 P25</th>
+              <th>Step2 median</th>
+              <th>Step2 P75</th>
+              <th>Non-US IMG %</th>
+              <th>Signal</th>
+              <th>Gold IV %</th>
+              <th>Silver IV %</th>
+              <th>Geo aligned IV %</th>
+              <th>Geo not aligned IV %</th>
+              <th>Geo no-pref IV %</th>
+              <th>Visa policy</th>
+              <th>Connection</th>
+              <th>Country alumni</th>
+              <th>University alumni</th>
+              <th>Your interest</th>
+              <th>Fellowship fit</th>
+              <th>Research fit</th>
+              <th>Interview/culture</th>
+              <th>Notes</th>
+              <th>Geo</th>
+              <th>Visa</th>
+              <th>Estimated IV</th>
+              <th>Fit</th>
+              <th>Priority</th>
+              <th>Confidence</th>
+              <th>Why</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="programRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <div><h2>Final rank order list</h2><div class="muted">After interviews, organize by true preference. IV chance is no longer the main issue.</div></div>
+      <div class="actions"><button class="secondary" onclick="sortRol()">Auto-order by ROL score</button></div>
+    </div>
+    <section class="card">
+      <div class="help">Add programs to the ROL from the table. The ROL score uses your interest, interview/culture impression, fellowship fit, visa stability, geography, and research fit.</div>
+      <div class="rol-list" id="rolList" style="margin-top:14px;"></div>
+    </section>
+
+    <section class="card" style="margin-top:22px;">
+      <details>
+        <summary>About these estimates</summary>
+        <p class="fineprint">This tool intentionally hides raw multipliers from the front page. It uses Step 2 status, score fit to program percentiles, IMG friendliness, visa compatibility, geographic preference alignment, signal/geo IV rates when entered, program interview volume when entered, prior connection, and modest alumni-history signals from the applicant’s country or medical school. Fellowship fit affects application priority and ROL preference, not estimated IV chance.</p>
+        <p class="fineprint">A failed Step 2 CK score is treated as not eligible for normal application screening, so estimated IV chance becomes 0 until a passing score is entered. Very high scores are capped so the app does not imply that score alone guarantees interviews.</p>
+      </details>
+    </section>
+
+    <div class="footer-note">Not affiliated with AAMC, ERAS, NRMP, ECFMG, USMLE, or any residency program. Educational planning tool only.</div>
+    <div class="toast" id="toast"></div>
+  </main>
+
+<script>
+const PASS_STEP2 = 218;
+const STORAGE_KEY = "residencyStrategyStudio_v4";
+const DIVISIONS = {
+  "New England": ["CT", "ME", "MA", "NH", "RI", "VT"],
+  "Middle Atlantic": ["NJ", "NY", "PA"],
+  "East North Central": ["IL", "IN", "MI", "OH", "WI"],
+  "West North Central": ["IA", "KS", "MN", "MO", "NE", "ND", "SD"],
+  "South Atlantic": ["DE", "DC", "FL", "GA", "MD", "NC", "SC", "VA", "WV"],
+  "East South Central": ["AL", "KY", "MS", "TN"],
+  "West South Central": ["AR", "LA", "OK", "TX"],
+  "Mountain": ["AZ", "CO", "ID", "MT", "NV", "NM", "UT", "WY"],
+  "Pacific": ["AK", "CA", "HI", "OR", "WA"]
+};
+const STATES = ["AL","AK","AZ","AR","CA","CO","CT","DE","DC","FL","GA","HI","ID","IL","IN","IA","KS","KY","LA","ME","MD","MA","MI","MN","MS","MO","MT","NE","NV","NH","NJ","NM","NY","NC","ND","OH","OK","OR","PA","RI","SC","SD","TN","TX","UT","VT","VA","WA","WV","WI","WY"];
+const VISA_POLICIES = ["J-1 + H-1B", "J-1 only", "H-1B only", "Case-by-case", "Does not sponsor", "Unknown"];
+const SIGNALS = ["None", "Silver", "Gold"];
+const YESNO = ["No", "Yes"];
+const MATCH_HISTORY = ["Unknown", "Yes", "No"];
+const NUMERIC_FIELDS = new Set(["applicants","ivsSent","spots","p25","median","p75","imgPct","goldRate","silverRate","geoAlignedRate","geoNotAlignedRate","geoNoPrefRate","interest","fellowshipFit","researchFit","culture"]);
+
+const defaultState = {
+  profile: {
+    step2: 275,
+    applicantType: "Non-US IMG",
+    visaNeed: "j1",
+    yog: 2,
+    usce: 4,
+    uslors: 3,
+    attempts: "0",
+    ecfmg: "Certified",
+    targetInterviews: 15,
+    specialty: "Internal Medicine",
+    schoolCountry: "Egypt",
+    schoolName: "Alexandria University",
+    geoPrefs: ["Middle Atlantic", "South Atlantic", "East North Central"],
+    geoNoPref: false,
+    geoSkipped: false
+  },
+  programs: [
+    { id: uid(), name:"Example University IM", state:"NY", applicants:4200, ivsSent:520, spots:42, p25:248, median:258, p75:265, imgPct:38, signal:"Gold", goldRate:42, silverRate:18, geoAlignedRate:34, geoNotAlignedRate:12, geoNoPrefRate:18, visaPolicy:"J-1 only", connection:"No", countryMatch:"Unknown", universityMatch:"Unknown", interest:85, fellowshipFit:90, researchFit:75, culture:70, notes:"", inRol:false },
+    { id: uid(), name:"Example Community-Affiliated IM", state:"WV", applicants:2700, ivsSent:390, spots:28, p25:235, median:245, p75:255, imgPct:55, signal:"Silver", goldRate:38, silverRate:22, geoAlignedRate:28, geoNotAlignedRate:14, geoNoPrefRate:18, visaPolicy:"J-1 + H-1B", connection:"Yes", countryMatch:"Yes", universityMatch:"Unknown", interest:78, fellowshipFit:60, researchFit:50, culture:80, notes:"", inRol:false },
+    { id: uid(), name:"Example Reach Academic IM", state:"MA", applicants:5600, ivsSent:450, spots:34, p25:258, median:266, p75:272, imgPct:14, signal:"None", goldRate:30, silverRate:8, geoAlignedRate:16, geoNotAlignedRate:5, geoNoPrefRate:8, visaPolicy:"Case-by-case", connection:"No", countryMatch:"No", universityMatch:"No", interest:92, fellowshipFit:95, researchFit:90, culture:65, notes:"", inRol:false }
+  ]
+};
+let state = loadState();
+
+function uid(){ return "p" + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
+function loadState(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return deepCopy(defaultState);
+    saved.programs = (saved.programs || []).map(p => ({ id: p.id || uid(), ivsSent: "", countryMatch: "Unknown", universityMatch: "Unknown", notes: "", ...p }));
+    saved.profile = { ...deepCopy(defaultState.profile), ...(saved.profile || {}) };
+    return saved;
+  } catch { return deepCopy(defaultState); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function deepCopy(obj){ return JSON.parse(JSON.stringify(obj)); }
+function clamp(n, min, max){ n = Number(n); if (!isFinite(n)) return min; return Math.max(min, Math.min(max, n)); }
+function isPresent(v){ return v !== undefined && v !== null && String(v).trim() !== "" && !Number.isNaN(Number(v)); }
+function pct(n){ return (Number(n) || 0).toFixed(1) + "%"; }
+function int(n){ return Math.round(Number(n) || 0); }
+function escapeHtml(s){ return String(s ?? "").replace(/[&<>\"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(window.toastTimer); window.toastTimer = setTimeout(()=>t.classList.remove("show"), 1900); }
+
+function step2Status(){
+  const x = Number(state.profile.step2);
+  if (!isFinite(x) || x <= 0) return { label:"Enter Step 2 CK score", className:"warn", failed:false, invalid:true };
+  if (x > 300) return { label:"Invalid: Step 2 CK is reported on a 1–300 scale. Using 300 cap.", className:"warn", failed:false, invalid:true };
+  if (x < PASS_STEP2) return { label:`Failed / below current passing score (${PASS_STEP2}). IV chance set to 0.`, className:"bad", failed:true, invalid:false };
+  if (x < 225) return { label:"Passing but borderline. Estimates will be conservative.", className:"warn", failed:false, invalid:false };
+  return { label:"Passing score entered.", className:"ok", failed:false, invalid:false };
+}
+function divisionForState(st){ return Object.entries(DIVISIONS).find(([_, arr]) => arr.includes(st))?.[0] || "Unknown"; }
+function geoAlignment(program){
+  const p = state.profile;
+  if (p.geoSkipped) return "Skipped/unknown";
+  if (p.geoNoPref || !p.geoPrefs || !p.geoPrefs.length) return "No preference";
+  const div = divisionForState(program.state);
+  return p.geoPrefs.includes(div) ? "Aligned" : "Not aligned";
+}
+function geoMultiplier(alignment){
+  if (alignment === "Aligned") return 1.15;
+  if (alignment === "Not aligned") return 0.86;
+  if (alignment === "No preference") return 1.00;
+  return 0.92;
+}
+function visaCompatibility(program){
+  const need = state.profile.visaNeed;
+  const pol = program.visaPolicy || "Unknown";
+  if (need === "noVisa") return { label:"Compatible", score:100, factor:1, hardMismatch:false };
+  if (pol === "Does not sponsor") return { label:"Mismatch", score:0, factor:0, hardMismatch:true };
+  if (pol === "Unknown") return { label:"Unknown", score:45, factor:.70, hardMismatch:false };
+  if (pol === "Case-by-case") return { label:"Verify", score:60, factor:.80, hardMismatch:false };
+  if (need === "j1" && (pol === "J-1 only" || pol === "J-1 + H-1B")) return { label:"Compatible", score:100, factor:1, hardMismatch:false };
+  if (need === "h1b" && (pol === "H-1B only" || pol === "J-1 + H-1B")) return { label:"Compatible", score:100, factor:1, hardMismatch:false };
+  if (need === "either" && ["J-1 + H-1B","J-1 only","H-1B only"].includes(pol)) return { label:"Compatible", score:95, factor:1, hardMismatch:false };
+  return { label:"Weak fit", score:25, factor:.28, hardMismatch:false };
+}
+function alumniHistory(program){
+  const country = program.countryMatch || "Unknown";
+  const university = program.universityMatch || "Unknown";
+  let factor = 1.00;
+  let score = 50;
+  if (country === "Yes") { factor *= 1.07; score += 16; }
+  if (country === "No") { factor *= 0.96; score -= 6; }
+  if (university === "Yes") { factor *= 1.13; score += 28; }
+  if (university === "No") { factor *= 0.98; score -= 3; }
+  factor = clamp(factor, 0.90, 1.20);
+  score = clamp(score, 0, 100);
+  let label = "Unknown";
+  if (university === "Yes" && country === "Yes") label = "Strong alumni signal";
+  else if (university === "Yes") label = "University alumni match";
+  else if (country === "Yes") label = "Country alumni match";
+  else if (country === "No" && university === "No") label = "No known alumni";
+  return { factor, score, label, country, university };
+}
+function stepFactor(program){
+  const st = step2Status();
+  if (st.failed) return { factor:0, score:0, label:"failed" };
+  let x = Number(state.profile.step2);
+  if (!isFinite(x) || x <= 0) return { factor:.70, score:45, label:"missing" };
+  x = clamp(x, 1, 300);
+  const p25 = isPresent(program.p25) ? Number(program.p25) : null;
+  const med = isPresent(program.median) ? Number(program.median) : null;
+  const p75 = isPresent(program.p75) ? Number(program.p75) : null;
+  if (p25 === null || med === null || p75 === null || p25 >= med || med >= p75) {
+    const score = clamp((x - PASS_STEP2) / 50 * 100, 0, 100);
+    return { factor: clamp(.70 + score/100*.45, .70, 1.15), score, label:"limited" };
+  }
+  let factor;
+  if (x < p25) factor = .25 + ((x - PASS_STEP2) / Math.max(1, p25 - PASS_STEP2)) * .55;
+  else if (x < med) factor = .80 + ((x - p25) / Math.max(1, med - p25)) * .20;
+  else if (x < p75) factor = 1.00 + ((x - med) / Math.max(1, p75 - med)) * .18;
+  else factor = 1.18 + Math.min(.17, (x - p75) * .006);
+  factor = clamp(factor, .08, 1.35);
+  const score = clamp((factor - .08) / (1.35 - .08) * 100, 0, 100);
+  return { factor, score, label:x>=p75?"above p75":x>=med?"above median":x>=p25?"above p25":"below p25" };
+}
+function applicantFactor(program){
+  let factor = 1;
+  const type = state.profile.applicantType;
+  const img = isPresent(program.imgPct) ? Number(program.imgPct) : null;
+  if (type === "Non-US IMG") factor *= img === null ? .76 : clamp(.55 + img / 70, .50, 1.26);
+  if (type === "US IMG") factor *= img === null ? .86 : clamp(.68 + img / 100, .62, 1.16);
+  if (type === "US MD/DO") factor *= img === null ? 1 : clamp(1.12 - img / 260, .88, 1.12);
+  const yog = Number(state.profile.yog) || 0;
+  if (yog > 5) factor *= .90;
+  if (yog > 8) factor *= .84;
+  const usce = Number(state.profile.usce) || 0;
+  if (usce >= 3) factor *= 1.05;
+  if (usce >= 6) factor *= 1.05;
+  const lors = Number(state.profile.uslors) || 0;
+  if (lors >= 2) factor *= 1.03;
+  if (lors >= 3) factor *= 1.03;
+  if (state.profile.attempts === "1") factor *= .72;
+  if (state.profile.attempts === "2") factor *= .48;
+  if (state.profile.ecfmg === "Certified") factor *= 1.04;
+  if (state.profile.ecfmg === "Not started") factor *= .82;
+  return clamp(factor, .15, 1.55);
+}
+function signalRate(program){
+  if (program.signal === "Gold" && isPresent(program.goldRate) && Number(program.goldRate)>0) return Number(program.goldRate)/100;
+  if (program.signal === "Silver" && isPresent(program.silverRate) && Number(program.silverRate)>0) return Number(program.silverRate)/100;
+  return null;
+}
+function geoRate(program, alignment){
+  if (alignment === "Aligned" && isPresent(program.geoAlignedRate) && Number(program.geoAlignedRate)>0) return Number(program.geoAlignedRate)/100;
+  if (alignment === "Not aligned" && isPresent(program.geoNotAlignedRate) && Number(program.geoNotAlignedRate)>0) return Number(program.geoNotAlignedRate)/100;
+  if (alignment === "No preference" && isPresent(program.geoNoPrefRate) && Number(program.geoNoPrefRate)>0) return Number(program.geoNoPrefRate)/100;
+  return null;
+}
+function programBaseRate(program, alignment){
+  const sRate = signalRate(program);
+  const gRate = geoRate(program, alignment);
+  if (sRate !== null && gRate !== null) return { rate: sRate*.62 + gRate*.38, source:"signal+geo" };
+  if (sRate !== null) return { rate: sRate, source:"signal" };
+  if (gRate !== null) return { rate: gRate, source:"geo" };
+  if (isPresent(program.ivsSent) && isPresent(program.applicants) && Number(program.applicants)>0) return { rate: clamp(Number(program.ivsSent)/Number(program.applicants), .002, .60), source:"ivs/applicants" };
+  if (isPresent(program.spots) && isPresent(program.applicants) && Number(program.applicants)>0) return { rate: clamp((Number(program.spots)*10)/Number(program.applicants), .002, .18), source:"spots/applicants" };
+  return { rate:.05, source:"default" };
+}
+function signalFactor(program, source){
+  if (source.includes("signal")) return 1;
+  if (program.signal === "Gold") return 1.10;
+  if (program.signal === "Silver") return 1.03;
+  return .90;
+}
+function confidence(program, source){
+  let pts = 0, total = 0;
+  function add(ok, w){ total += w; if (ok) pts += w; }
+  add(Boolean(program.name && program.name.trim()), 8);
+  add(Boolean(program.state), 7);
+  add(isPresent(program.applicants), 10);
+  add(isPresent(program.ivsSent) || isPresent(program.spots) || source.includes("signal") || source.includes("geo"), 12);
+  add(isPresent(program.p25) && isPresent(program.median) && isPresent(program.p75), 13);
+  add(isPresent(program.imgPct), 12);
+  add(Boolean(program.visaPolicy && program.visaPolicy !== "Unknown"), 12);
+  add(source.includes("signal"), 12);
+  add(source.includes("geo") || state.profile.geoNoPref || state.profile.geoSkipped || state.profile.geoPrefs.length>0, 8);
+  add(Boolean(program.connection), 4);
+  const pct = total ? pts/total*100 : 0;
+  if (pct >= 78) return { label:"High", className:"green", pct };
+  if (pct >= 55) return { label:"Moderate", className:"amber", pct };
+  return { label:"Low", className:"red", pct };
+}
+function calculate(program){
+  const st = step2Status();
+  const geo = geoAlignment(program);
+  const visa = visaCompatibility(program);
+  const alumni = alumniHistory(program);
+  const step = stepFactor(program);
+  const base = programBaseRate(program, geo);
+  let iv = 0;
+  if (st.failed || visa.hardMismatch) {
+    iv = 0;
+  } else {
+    iv = base.rate * step.factor * applicantFactor(program) * visa.factor;
+    if (!base.source.includes("geo")) iv *= geoMultiplier(geo);
+    iv *= signalFactor(program, base.source);
+    if (program.connection === "Yes") iv *= 1.25;
+    iv *= alumni.factor;
+    // Keep estimates useful but honest: no normal screening model should display >85% IV chance.
+    iv = clamp(iv, 0, .85) * 100;
+  }
+  const imgScore = isPresent(program.imgPct) ? clamp(Number(program.imgPct)*1.65, 0, 100) : 45;
+  const geoScore = geo === "Aligned" ? 100 : geo === "No preference" ? 78 : geo === "Skipped/unknown" ? 60 : 42;
+  const signalScore = program.signal === "Gold" ? 100 : program.signal === "Silver" ? 75 : 35;
+  const connectionScore = program.connection === "Yes" ? 100 : 35;
+  const alumniScore = alumni.score;
+  let fit = clamp(step.score*.28 + imgScore*.20 + visa.score*.21 + geoScore*.11 + signalScore*.08 + connectionScore*.05 + alumniScore*.07, 0, 100);
+  if (st.failed || visa.hardMismatch) fit = Math.min(fit, 15);
+  const priority = st.failed || visa.hardMismatch ? Math.min(20, iv*.4 + fit*.6) : clamp(iv*.40 + fit*.23 + (Number(program.interest)||50)*.17 + (Number(program.fellowshipFit)||50)*.10 + (Number(program.researchFit)||50)*.05 + alumniScore*.05, 0, 100);
+  const rol = clamp((Number(program.interest)||50)*.24 + (Number(program.culture)||50)*.26 + (Number(program.fellowshipFit)||50)*.21 + visa.score*.11 + geoScore*.06 + (Number(program.researchFit)||50)*.06 + alumniScore*.06, 0, 100);
+  const conf = confidence(program, base.source);
+  const reasons = buildReasons(program, {st, geo, visa, step, iv, fit, base, conf});
+  return { iv, fit, priority, rol, geo, visa: visa.label, visaClass: visa.hardMismatch ? "red" : visa.label === "Compatible" ? "green" : "amber", step, base, conf, reasons, st, alumni };
+}
+function buildReasons(program, c){
+  const strengths = [], concerns = [];
+  if (c.st.failed) concerns.push("Step 2 is below passing; IV estimate is set to 0.");
+  else if (c.step.label === "above p75") strengths.push("Step 2 is above the program’s 75th percentile.");
+  else if (c.step.label === "above median") strengths.push("Step 2 is above the program median.");
+  else if (c.step.label === "below p25") concerns.push("Step 2 is below the program’s 25th percentile.");
+  if (isPresent(program.imgPct)) {
+    const img = Number(program.imgPct);
+    if (state.profile.applicantType.includes("IMG") && img >= 35) strengths.push("Meaningful IMG representation.");
+    if (state.profile.applicantType.includes("IMG") && img < 15) concerns.push("Low non-US IMG representation.");
+  } else concerns.push("IMG % missing.");
+  if (c.visa === "Compatible") strengths.push("Visa policy appears compatible.");
+  else if (c.visa === "Mismatch") concerns.push("Visa mismatch.");
+  else concerns.push("Visa policy should be verified.");
+  if (c.geo === "Aligned") strengths.push("Geographic preference aligns.");
+  if (c.geo === "Not aligned") concerns.push("Geographic preference not aligned.");
+  if (program.connection === "Yes") strengths.push("Prior connection entered.");
+  if ((program.universityMatch || "Unknown") === "Yes") strengths.push("A prior match from your medical school is known.");
+  else if ((program.countryMatch || "Unknown") === "Yes") strengths.push("A prior match from your country is known.");
+  if ((program.countryMatch || "Unknown") === "No" && (program.universityMatch || "Unknown") === "No") concerns.push("No known match history from your country/university.");
+  if (c.base.source === "ivs/applicants") strengths.push("Uses program IV volume you entered.");
+  if (c.base.source === "default") concerns.push("Limited program data; estimate is low confidence.");
+  const s = strengths.slice(0,3).map(x=>`<div>✓ ${escapeHtml(x)}</div>`).join("");
+  const q = concerns.slice(0,3).map(x=>`<div>• ${escapeHtml(x)}</div>`).join("");
+  return `<div class="reason-box">${s ? `<strong>Strengths</strong>${s}` : ""}${q ? `<strong>${s?"Concerns":"Notes"}</strong>${q}` : ""}</div>`;
+}
+function tierAndAction(program, c){
+  if (c.st.failed) return { tier:"Not ready", cls:"red", action:"Retake/pass Step 2 first" };
+  if (c.visa === "Mismatch") return { tier:"Do not apply", cls:"red", action:"Avoid unless visa changes" };
+  if (c.iv >= 35) return { tier:"High", cls:"green", action: program.signal === "Gold" ? "Strong gold fit" : "Consider gold/silver" };
+  if (c.iv >= 20) return { tier:"Strong target", cls:"green", action: program.signal === "None" ? "Consider silver" : "Good target" };
+  if (c.iv >= 10) return { tier:"Target", cls:"amber", action:"Apply if interested" };
+  if (c.iv >= 4) return { tier:"Reach", cls:"amber", action:"Apply selectively" };
+  return { tier:"Low yield", cls:"red", action:"Low priority" };
+}
+function renderGeoControls(){
+  const box = document.getElementById("geoDivisions");
+  box.innerHTML = "";
+  Object.keys(DIVISIONS).forEach(d => {
+    const label = document.createElement("label");
+    label.className = "pill";
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = state.profile.geoPrefs.includes(d);
+    input.addEventListener("change", () => {
+      state.profile.geoNoPref = false;
+      state.profile.geoSkipped = false;
+      if (input.checked) {
+        if (state.profile.geoPrefs.length >= 3) { input.checked = false; toast("ERAS allows up to 3 geographic divisions."); return; }
+        state.profile.geoPrefs.push(d);
+      } else {
+        state.profile.geoPrefs = state.profile.geoPrefs.filter(x => x !== d);
+      }
+      updateProfileInputs(false); saveState(); recalcAllRows();
+    });
+    label.appendChild(input);
+    label.append(document.createTextNode(" " + d));
+    box.appendChild(label);
+  });
+}
+function updateProfileInputs(updateDom = true){
+  const ids = ["step2","applicantType","visaNeed","yog","usce","uslors","attempts","ecfmg","targetInterviews","specialty","schoolCountry","schoolName"];
+  if (updateDom) ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = state.profile[id] ?? ""; });
+  document.getElementById("geoNoPref").checked = Boolean(state.profile.geoNoPref);
+  document.getElementById("geoSkipped").checked = Boolean(state.profile.geoSkipped);
+  const ss = step2Status();
+  const el = document.getElementById("step2Status");
+  el.textContent = ss.label;
+  el.className = "status-line " + ss.className;
+}
+function bindProfileInputs(){
+  ["step2","applicantType","visaNeed","yog","usce","uslors","attempts","ecfmg","targetInterviews","specialty","schoolCountry","schoolName"].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener("input", () => {
+      let val = el.value;
+      if (["step2","yog","usce","uslors","targetInterviews"].includes(id)) val = val === "" ? "" : Number(val);
+      state.profile[id] = val;
+      updateProfileInputs(false); saveState(); recalcAllRows();
+    });
+  });
+  document.getElementById("geoNoPref").addEventListener("change", e => {
+    state.profile.geoNoPref = e.target.checked;
+    if (e.target.checked) { state.profile.geoSkipped = false; state.profile.geoPrefs = []; renderGeoControls(); }
+    updateProfileInputs(false); saveState(); recalcAllRows();
+  });
+  document.getElementById("geoSkipped").addEventListener("change", e => {
+    state.profile.geoSkipped = e.target.checked;
+    if (e.target.checked) { state.profile.geoNoPref = false; state.profile.geoPrefs = []; renderGeoControls(); }
+    updateProfileInputs(false); saveState(); recalcAllRows();
+  });
+  document.getElementById("csvFile").addEventListener("change", importCSV);
+}
+function options(values, selected){ return values.map(v => `<option value="${escapeHtml(v)}" ${v===selected?'selected':''}>${escapeHtml(v)}</option>`).join(""); }
+function programTemplate(p){
+  return `
+    <td><input class="wide" data-field="name" value="${escapeHtml(p.name)}" placeholder="Program name"></td>
+    <td><select data-field="state">${options(STATES, p.state || "NY")}</select></td>
+    <td><input type="number" min="0" data-field="applicants" value="${p.applicants ?? ''}" placeholder="e.g., 4000"></td>
+    <td><input type="number" min="0" data-field="ivsSent" value="${p.ivsSent ?? ''}" placeholder="optional"></td>
+    <td><input type="number" min="0" data-field="spots" value="${p.spots ?? ''}" placeholder="e.g., 30"></td>
+    <td><input type="number" min="0" max="300" data-field="p25" value="${p.p25 ?? ''}"></td>
+    <td><input type="number" min="0" max="300" data-field="median" value="${p.median ?? ''}"></td>
+    <td><input type="number" min="0" max="300" data-field="p75" value="${p.p75 ?? ''}"></td>
+    <td><input type="number" min="0" max="100" data-field="imgPct" value="${p.imgPct ?? ''}"></td>
+    <td><select data-field="signal">${options(SIGNALS, p.signal || "None")}</select></td>
+    <td><input type="number" min="0" max="100" data-field="goldRate" value="${p.goldRate ?? ''}" placeholder="optional"></td>
+    <td><input type="number" min="0" max="100" data-field="silverRate" value="${p.silverRate ?? ''}" placeholder="optional"></td>
+    <td><input type="number" min="0" max="100" data-field="geoAlignedRate" value="${p.geoAlignedRate ?? ''}" placeholder="optional"></td>
+    <td><input type="number" min="0" max="100" data-field="geoNotAlignedRate" value="${p.geoNotAlignedRate ?? ''}" placeholder="optional"></td>
+    <td><input type="number" min="0" max="100" data-field="geoNoPrefRate" value="${p.geoNoPrefRate ?? ''}" placeholder="optional"></td>
+    <td><select data-field="visaPolicy">${options(VISA_POLICIES, p.visaPolicy || "Unknown")}</select></td>
+    <td><select data-field="connection">${options(YESNO, p.connection || "No")}</select></td>
+    <td><select data-field="countryMatch">${options(MATCH_HISTORY, p.countryMatch || "Unknown")}</select></td>
+    <td><select data-field="universityMatch">${options(MATCH_HISTORY, p.universityMatch || "Unknown")}</select></td>
+    <td><input type="number" min="0" max="100" data-field="interest" value="${p.interest ?? 50}"></td>
+    <td><input type="number" min="0" max="100" data-field="fellowshipFit" value="${p.fellowshipFit ?? 50}"></td>
+    <td><input type="number" min="0" max="100" data-field="researchFit" value="${p.researchFit ?? 50}"></td>
+    <td><input type="number" min="0" max="100" data-field="culture" value="${p.culture ?? 50}"></td>
+    <td><textarea data-field="notes" placeholder="Optional notes">${escapeHtml(p.notes || '')}</textarea></td>
+    <td data-out="geo"></td>
+    <td data-out="visa"></td>
+    <td data-out="iv"></td>
+    <td data-out="fit"></td>
+    <td data-out="priority"></td>
+    <td data-out="confidence"></td>
+    <td data-out="reasons"></td>
+    <td data-out="actions"></td>`;
+}
+function renderProgramRows(){
+  const tbody = document.getElementById("programRows");
+  tbody.innerHTML = "";
+  state.programs.forEach((p, index) => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = p.id;
+    tr.innerHTML = programTemplate(p);
+    tbody.appendChild(tr);
+    bindRow(tr, p.id);
+    updateRowOutputs(p.id);
+  });
+  updateDashboard();
+  renderRol();
+}
+function bindRow(tr, id){
+  tr.querySelectorAll("input, select, textarea").forEach(el => {
+    const eventName = el.tagName === "SELECT" ? "change" : "input";
+    el.addEventListener(eventName, () => {
+      const p = getProgram(id);
+      if (!p) return;
+      const field = el.dataset.field;
+      let val = el.value;
+      if (NUMERIC_FIELDS.has(field)) val = val === "" ? "" : Number(val);
+      p[field] = val;
+      saveState();
+      updateRowOutputs(id);
+      updateDashboard();
+      renderRol();
+    });
+  });
+}
+function getProgram(id){ return state.programs.find(p => p.id === id); }
+function rowFor(id){ return document.querySelector(`tr[data-id="${CSS.escape(id)}"]`); }
+function updateRowOutputs(id){
+  const p = getProgram(id); const tr = rowFor(id); if (!p || !tr) return;
+  const c = calculate(p); const ta = tierAndAction(p, c);
+  tr.querySelector('[data-out="geo"]').innerHTML = `<span class="badge ${c.geo==='Aligned'?'green':c.geo==='Not aligned'?'red':'amber'}">${escapeHtml(c.geo)}</span>`;
+  tr.querySelector('[data-out="visa"]').innerHTML = `<span class="badge ${c.visaClass}">${escapeHtml(c.visa)}</span>`;
+  tr.querySelector('[data-out="iv"]').innerHTML = `<span class="out ivbig ${c.iv>=20?'good-text':c.iv>=8?'warn-text':'danger-text'}">${pct(c.iv)}</span><br><span class="badge ${ta.cls}">${ta.tier}</span>`;
+  tr.querySelector('[data-out="fit"]').innerHTML = `<span class="out">${int(c.fit)}</span>/100`;
+  tr.querySelector('[data-out="priority"]').innerHTML = `<span class="out">${int(c.priority)}</span>/100`;
+  tr.querySelector('[data-out="confidence"]').innerHTML = `<span class="badge ${c.conf.className}">${c.conf.label}</span>`;
+  tr.querySelector('[data-out="reasons"]').innerHTML = c.reasons;
+  tr.querySelector('[data-out="actions"]').innerHTML = `<div class="actions" style="gap:6px; min-width:126px;"><button class="small good" onclick="toggleRol('${p.id}')">${p.inRol?'Remove ROL':'Add to ROL'}</button><button class="small secondary" onclick="duplicateProgram('${p.id}')">Copy</button><button class="small danger" onclick="deleteProgram('${p.id}')">Delete</button></div><div class="fineprint" style="margin-top:6px; max-width:140px;">${escapeHtml(ta.action)}</div>`;
+}
+function recalcAllRows(){
+  state.programs.forEach(p => updateRowOutputs(p.id));
+  updateDashboard();
+  renderRol();
+}
+function updateDashboard(){
+  const rows = state.programs.map(p => ({ p, c: calculate(p) })).filter(x => x.p.name && String(x.p.name).trim());
+  const avg = rows.length ? rows.reduce((sum,x)=>sum+x.c.iv,0)/rows.length : 0;
+  const expected = rows.reduce((sum,x)=>sum+x.c.iv/100,0);
+  document.getElementById("avgIv").textContent = rows.length ? pct(avg) : "—";
+  document.getElementById("expectedIvs").textContent = expected.toFixed(1);
+  document.getElementById("above25").textContent = rows.filter(x=>x.c.iv>=25).length;
+  document.getElementById("programCount").textContent = rows.length;
+  document.getElementById("rolCount").textContent = state.programs.filter(p=>p.inRol).length;
+  const top = [...rows].sort((a,b)=>b.c.iv-a.c.iv).slice(0,8);
+  const tbody = document.getElementById("topPrograms");
+  tbody.innerHTML = top.length ? top.map(x => {
+    const ta = tierAndAction(x.p, x.c);
+    return `<tr><td>${escapeHtml(x.p.name)}</td><td class="out">${pct(x.c.iv)}</td><td><span class="badge ${ta.cls}">${ta.tier}</span></td><td>${escapeHtml(ta.action)}</td><td><span class="badge ${x.c.conf.className}">${x.c.conf.label}</span></td></tr>`;
+  }).join("") : '<tr><td colspan="5" class="muted">No programs entered yet.</td></tr>';
+}
+function renderRol(){
+  const list = document.getElementById("rolList");
+  const items = state.programs.map((p, idx)=>({p, idx, c:calculate(p)})).filter(x=>x.p.inRol);
+  if (!items.length) { list.innerHTML = '<div class="muted">No programs added yet. Use “Add to ROL” in the program table.</div>'; return; }
+  list.innerHTML = items.map((x, pos) => `
+    <div class="rol-item">
+      <div class="rank">#${pos+1}</div>
+      <div>
+        <div class="rol-title">${escapeHtml(x.p.name)}</div>
+        <div class="rol-meta">${escapeHtml(x.p.state)} • ROL score ${int(x.c.rol)} • Culture ${x.p.culture || 0}/100 • Fellowship ${x.p.fellowshipFit || 0}/100 • Visa ${escapeHtml(x.c.visa)} • ${escapeHtml(x.c.alumni.label)}</div>
+      </div>
+      <div class="actions" style="margin:0"><button class="small secondary" onclick="moveRol('${x.p.id}', -1)">↑</button><button class="small secondary" onclick="moveRol('${x.p.id}', 1)">↓</button><button class="small danger" onclick="toggleRol('${x.p.id}')">Remove</button></div>
+    </div>`).join("");
+}
+function addProgram(){
+  state.programs.push({ id:uid(), name:"New Program", state:"NY", applicants:"", ivsSent:"", spots:"", p25:"", median:"", p75:"", imgPct:"", signal:"None", goldRate:"", silverRate:"", geoAlignedRate:"", geoNotAlignedRate:"", geoNoPrefRate:"", visaPolicy:"Unknown", connection:"No", countryMatch:"Unknown", universityMatch:"Unknown", interest:50, fellowshipFit:50, researchFit:50, culture:50, notes:"", inRol:false });
+  saveState(); renderProgramRows(); toast("Program row added.");
+}
+function duplicateProgram(id){
+  const idx = state.programs.findIndex(p=>p.id===id); if (idx < 0) return;
+  const copy = deepCopy(state.programs[idx]); copy.id = uid(); copy.name = `${copy.name || 'Program'} copy`; copy.inRol = false;
+  state.programs.splice(idx+1, 0, copy); saveState(); renderProgramRows(); toast("Program copied.");
+}
+function deleteProgram(id){
+  const p = getProgram(id); if (!p) return;
+  if (confirm(`Delete ${p.name || 'this program'}?`)) { state.programs = state.programs.filter(x=>x.id!==id); saveState(); renderProgramRows(); }
+}
+function toggleRol(id){ const p = getProgram(id); if (!p) return; p.inRol = !p.inRol; saveState(); updateRowOutputs(id); updateDashboard(); renderRol(); }
+function sortRol(){
+  const inRol = state.programs.filter(p=>p.inRol).sort((a,b)=>calculate(b).rol - calculate(a).rol);
+  const out = state.programs.filter(p=>!p.inRol);
+  state.programs = [...inRol, ...out]; saveState(); renderProgramRows(); toast("ROL ordered by ROL score.");
+}
+function moveRol(id, dir){
+  const rolIds = state.programs.filter(p=>p.inRol).map(p=>p.id);
+  const pos = rolIds.indexOf(id), newPos = pos + dir;
+  if (pos < 0 || newPos < 0 || newPos >= rolIds.length) return;
+  const a = state.programs.findIndex(p=>p.id===rolIds[pos]);
+  const b = state.programs.findIndex(p=>p.id===rolIds[newPos]);
+  const tmp = state.programs[a]; state.programs[a] = state.programs[b]; state.programs[b] = tmp;
+  saveState(); renderProgramRows();
+}
+function resetAll(){ if (confirm("Reset all saved data? Export CSV first if needed.")) { state = deepCopy(defaultState); saveState(); init(true); toast("Reset complete."); } }
+function csvEscape(v){ const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+function exportCSV(){
+  const headers = ["Program","State","Total applicants","IVs sent","Spots","Step2 P25","Step2 median","Step2 P75","Non-US IMG %","Signal","Gold IV %","Silver IV %","Geo aligned IV %","Geo not aligned IV %","Geo no-pref IV %","Visa policy","Connection","Country alumni matched","University alumni matched","Interest","Fellowship fit","Research fit","Interview/culture","Notes","Geo alignment","Visa match","Estimated IV %","Fit","Priority","Confidence","ROL score","In ROL"];
+  const lines = [headers.map(csvEscape).join(",")];
+  state.programs.forEach(p => {
+    const c = calculate(p);
+    lines.push([p.name,p.state,p.applicants,p.ivsSent,p.spots,p.p25,p.median,p.p75,p.imgPct,p.signal,p.goldRate,p.silverRate,p.geoAlignedRate,p.geoNotAlignedRate,p.geoNoPrefRate,p.visaPolicy,p.connection,p.countryMatch,p.universityMatch,p.interest,p.fellowshipFit,p.researchFit,p.culture,p.notes,c.geo,c.visa,c.iv.toFixed(1),int(c.fit),int(c.priority),c.conf.label,int(c.rol),p.inRol?"Yes":"No"].map(csvEscape).join(","));
+  });
+  const blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "residency_strategy_scores.csv"; a.click(); URL.revokeObjectURL(a.href);
+}
+function parseCSV(text){
+  const rows=[]; let row=[], cell='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i], nx=text[i+1];
+    if(q){ if(ch==='"' && nx==='"'){cell+='"'; i++;} else if(ch==='"') q=false; else cell+=ch; }
+    else { if(ch==='"') q=true; else if(ch===','){row.push(cell); cell='';} else if(ch==='\n'){row.push(cell); rows.push(row); row=[]; cell='';} else if(ch!=='\r') cell+=ch; }
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+function importCSV(e){
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rows = parseCSV(String(reader.result || ""));
+    if (rows.length < 2) { toast("CSV has no data."); return; }
+    const data = rows.slice(1).filter(r => r[0]).map(r => ({
+      id: uid(), name:r[0]||"Program", state:r[1]||"NY", applicants:numOrBlank(r[2]), ivsSent:numOrBlank(r[3]), spots:numOrBlank(r[4]), p25:numOrBlank(r[5]), median:numOrBlank(r[6]), p75:numOrBlank(r[7]), imgPct:numOrBlank(r[8]), signal:r[9]||"None", goldRate:numOrBlank(r[10]), silverRate:numOrBlank(r[11]), geoAlignedRate:numOrBlank(r[12]), geoNotAlignedRate:numOrBlank(r[13]), geoNoPrefRate:numOrBlank(r[14]), visaPolicy:r[15]||"Unknown", connection:r[16]||"No", countryMatch:r[17]||"Unknown", universityMatch:r[18]||"Unknown", interest:numDefault(r[19],50), fellowshipFit:numDefault(r[20],50), researchFit:numDefault(r[21],50), culture:numDefault(r[22],50), notes:r[23]||"", inRol:String(r[31]||"").toLowerCase()==="yes"
+    }));
+    if (data.length) { state.programs = data; saveState(); renderProgramRows(); toast("CSV imported."); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+function numOrBlank(v){ return String(v ?? "").trim()==="" ? "" : Number(v); }
+function numDefault(v,d){ return String(v ?? "").trim()==="" ? d : Number(v); }
+function init(forceGeoRender=false){
+  bindProfileInputs();
+  renderGeoControls();
+  updateProfileInputs(true);
+  renderProgramRows();
+}
+init();
+</script>
+</body>
+</html>
